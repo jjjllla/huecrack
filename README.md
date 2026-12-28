@@ -11,6 +11,6 @@ To install on iPhone, open the link in Safari, tap Share, then Add to Home Scree
 - `index.html`: the whole game (styles, rules, 3D scene)
 - `three.min.js`: three.js r158 (MIT licence)
 - `lexend.woff2`: Lexend typeface (SIL Open Font License)
-- `sw.js`, `manifest.webmanifest`, `icon-*.png`: offline support and home screen icon
+- `sw.js`, `manifest.webmanifest`, `icon-v2-*.png` (drawn from `icon.svg`): offline support and home screen icon
 
 There is no build step. Bump `CACHE` in `sw.js` when you release a change.

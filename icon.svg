@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ff5a33"/></radialGradient>
+    <radialGradient id="b" gradientUnits="userSpaceOnUse" cx="190" cy="130" r="300"><stop offset="0" stop-color="#5d8dff"/><stop offset=".55" stop-color="#1f58f5"/><stop offset="1" stop-color="#0b31b0"/></radialGradient>
+    <radialGradient id="y" gradientUnits="userSpaceOnUse" cx="200" cy="270" r="280"><stop offset="0" stop-color="#ffe06a"/><stop offset=".55" stop-color="#ffc107"/><stop offset="1" stop-color="#ee8d00"/></radialGradient>
+    <clipPath id="top"><path d="M60 40H452V246L404 214L356 262L306 212L256 262L206 212L156 262L108 214L60 246Z"/></clipPath>
+    <clipPath id="bot"><path d="M60 480H452V262L404 230L356 278L306 228L256 278L206 228L156 278L108 230L60 262Z"/></clipPath>
+    <clipPath id="ball"><circle cx="256" cy="256" r="178"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <ellipse cx="262" cy="462" rx="150" ry="22" fill="#b8330f" opacity=".55"/>
+  <!-- the dark inside -->
+  <path d="M84 262Q84 150 256 140Q428 150 428 262V296H84Z" fill="#21131a"/>
+  <!-- eyes -->
+  <g><ellipse cx="196" cy="232" rx="50" ry="56" fill="#fff"/><ellipse cx="316" cy="232" rx="50" ry="56" fill="#fff"/>
+  <circle cx="208" cy="226" r="27" fill="#21131a"/><circle cx="328" cy="226" r="27" fill="#21131a"/>
+  <circle cx="218" cy="215" r="10" fill="#fff"/><circle cx="338" cy="215" r="10" fill="#fff"/></g>
+  <!-- bottom shell with a smile -->
+  <g transform="translate(0 22)"><g clip-path="url(#ball)"><g clip-path="url(#bot)"><rect width="512" height="512" fill="url(#y)"/>
+    <path d="M60 372Q170 440 300 408T470 330" stroke="#fff" stroke-opacity=".35" stroke-width="20" fill="none"/></g></g>
+    <path d="M206 322Q256 376 306 322Z" fill="#21131a" stroke="#21131a" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M232 347Q256 336 280 347Q256 362 232 347Z" fill="#ff5a6e"/>
+    <circle cx="160" cy="330" r="20" fill="#ff6a45" opacity=".55"/><circle cx="352" cy="330" r="20" fill="#ff6a45" opacity=".55"/></g>
+  <!-- top shell, tipped back like a hat -->
+  <g transform="translate(6 -64) rotate(11 256 230)"><g clip-path="url(#ball)"><g clip-path="url(#top)"><rect width="512" height="512" fill="url(#b)"/>
+    <path d="M70 190Q180 110 290 160T450 140" stroke="#fff" stroke-opacity=".28" stroke-width="20" fill="none"/></g></g>
+    <ellipse cx="178" cy="136" rx="42" ry="21" fill="#fff" opacity=".85" transform="rotate(-38 178 136)"/><circle cx="132" cy="184" r="10" fill="#fff" opacity=".8"/></g>
+  <!-- hues popping out -->
+  <g><circle cx="66" cy="196" r="26" fill="#d6122d"/><ellipse cx="58" cy="186" rx="9" ry="6" fill="#fff" opacity=".8"/>
+  <circle cx="60" cy="96" r="17" fill="#ffc107"/><circle cx="452" cy="236" r="24" fill="#0b9b4d"/><ellipse cx="444" cy="227" rx="8" ry="5" fill="#fff" opacity=".8"/>
+  <circle cx="464" cy="122" r="18" fill="#7d2ae8"/><circle cx="458" cy="116" r="5" fill="#fff" opacity=".8"/></g>
+</svg>
