@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Huecrack</title>
+<meta name="claude:search" content="A one-player 3D code-breaking game made for iPhone. The player drags or taps glossy marbles into a white board to guess a hidden colour code. A 20-level journey adds more colours, a fifth hole, a clock and fog, with stars, a final level and an endless run, plus free play. Persimmon background with a 3D board. Similar to Bulls and Cows and other code-breaking peg games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#ff6a45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Huecrack">
+<style>
+@font-face{font-family:Lexend;src:url(lexend.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#ff6a45;--ink:#21131a;--paper:#fffaf6;--soft:#f3e7df}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 Lexend,ui-rounded,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:0}
+header,footer{position:absolute;left:0;right:0;margin:auto;max-width:520px;padding-inline:16px;pointer-events:none}
+header>*,footer button{pointer-events:auto}
+header{top:0;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+header div{flex:1;pointer-events:none}
+h1{font-size:24px;white-space:nowrap;font-weight:700;line-height:1.05;letter-spacing:-.03em;margin:0}
+header p{margin:2px 0 0;font-size:14px;font-weight:500}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ic{width:46px;height:46px;border-radius:50%;background:var(--paper);display:grid;place-items:center;flex:none}
+.ic:active,.go:active{transform:scale(.95)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+footer{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#say{margin:0 0 8px;min-height:24px;text-align:center;font-weight:500;font-size:15px;display:flex;justify-content:center;align-items:center;gap:6px}
+#say i,.key i{display:inline-block;width:14px;height:14px;border-radius:50%;border:3.5px solid var(--ink);flex:none}
+#say i.x,.key i.x{background:var(--ink)}
+#say span+i{margin-left:12px}
+.row{display:flex;gap:10px}
+.go{height:54px;border-radius:27px;background:var(--ink);color:#fff;font-weight:600;font-size:17px;flex:1;transition:background .2s,color .2s}
+.go:disabled{background:#0000;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);cursor:default;transform:none}
+.row .ic{width:54px;height:54px}
+.row .ic:disabled{opacity:.45}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:90%;border-radius:32px 32px 0 0;background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#21131a66}
+dialog[open]{animation:up .38s cubic-bezier(.2,.9,.25,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.in{padding:22px 20px max(20px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h2{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:0}
+h3{font-size:16px;font-weight:600;margin:20px 0 8px}
+.top .ic{background:var(--soft)}
+.in p{margin:0 0 12px}
+.key{display:grid;gap:10px;margin:14px 0}
+.key div{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px}
+.key i{width:20px;height:20px}
+.lv{display:grid;gap:8px}
+.lv button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:54px;padding:8px 16px;border-radius:18px;background:var(--soft);font-weight:600}
+.lv small,.tg small{font-size:14px;font-weight:400}
+.lv button[aria-pressed=true]{background:var(--bg)}
+.tg{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;font-weight:500;text-align:left}
+.tg b{width:52px;height:32px;border-radius:16px;background:#cdbdb3;position:relative;flex:none;transition:background .2s}
+.tg b::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg[aria-checked=true] b{background:var(--ink)}
+.tg[aria-checked=true] b::after{transform:translateX(20px)}
+#clock{background:var(--paper);border-radius:23px;height:46px;padding:0 14px;display:grid;place-items:center;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+#clock[hidden]{display:none}#clock.low{background:var(--ink);color:#fff}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ch span{font-size:14px}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.map button{height:62px;border-radius:18px;background:var(--soft);font-weight:600;font-size:19px;line-height:1.1}
+.map button:disabled{opacity:.42;cursor:default}
+.map .now{background:var(--bg)}
+.map small,.stars{display:flex;justify-content:center;gap:2px;margin-top:4px}
+.map svg{width:13px;height:13px}.stars{justify-content:flex-start;gap:8px;margin:0 0 14px}.stars svg{width:44px;height:44px}
+.s0,.s1{stroke:var(--ink);stroke-width:1.8}.s1{fill:var(--ink)}
+.wide{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;min-height:62px;padding:10px 16px;border-radius:18px;background:var(--ink);color:#fff;font-weight:600;margin-top:20px}
+.wide small{font-size:14px;font-weight:400}.wide:disabled{background:var(--soft);color:var(--ink);cursor:default}
+.plain{background:var(--soft)!important;color:var(--ink)!important}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;margin:4px 0 14px}
+.st b{display:block;font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.03em}
+.st span{font-size:13px}
+.bars{display:grid;gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.bars div{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:6px}
+.bars em{font-style:normal;font-weight:600;background:var(--soft);border-radius:8px;padding:0 8px;text-align:right;min-width:26px;line-height:20px}
+.bars .me em{background:var(--bg)}
+.code{display:flex;gap:10px;margin:16px 0 20px}
+.code i{width:52px;height:52px;border-radius:50%;box-shadow:inset -6px -8px 12px #0003,inset 5px 6px 10px #fff8,0 5px 8px #21131a33}
+.in .go{width:100%;margin-top:18px}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="Huecrack board. Press number keys to place marbles, Backspace to remove one, Enter to check."></canvas>
+<header>
+  <div><h1>Huecrack</h1><p id="sub">Setting the board</p></div>
+  <span id="clock" role="timer" hidden></span>
+  <button class="ic" id="mapB" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg></button>
+  <button class="ic" id="menuB" aria-label="Game menu"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
+</header>
+<footer>
+  <p id="say" role="status" aria-live="polite"></p>
+  <div class="row">
+    <button class="ic" id="undoB" aria-label="Remove last marble" disabled><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+    <button class="go" id="goB" disabled>Check</button>
+  </div>
+</footer>
+
+<dialog id="help" aria-labelledby="hh"><div class="in">
+  <div class="top"><h2 id="hh">Crack the code</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p>Coloured marbles are hidden under the dark cover. Find their colours and their order before your guesses run out.</p>
+  <p>Tap a marble to drop it in the next hole, or drag it where you want. Tap one you placed to take it back. Then press Check.</p>
+  <div class="key"><div><i class="x"></i><span>Right colour in the right hole</span></div><div><i></i><span>Right colour in the wrong hole</span></div></div>
+  <p>The pegs never say which marble they are for, so their order means nothing. No peg means that colour isn't there, or you used it too many times.</p>
+  <p>To reuse a marble from an earlier guess, tap it: the same colour drops into the same column. Drag the background to look around the board.</p>
+  <p><b>Clock levels</b> start timing when you place your first marble, and pause while a sheet is open. <b>Fog levels</b> turn every guess older than your last two to stone. The pegs stay, but you have to remember the colours.</p>
+  <p>Solve a level to open the next. Quick solves earn up to three stars, and stars open new chapters. Beat level 20 to open the endless run.</p>
+  <button class="go" data-x>Play</button>
+</div></dialog>
+
+<dialog id="menu" aria-labelledby="mh"><div class="in">
+  <div class="top"><h2 id="mh">Free play</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p>Single games with ten guesses. They don’t affect your journey.</p>
+  <div class="lv" id="lv"></div>
+  <h3>Options</h3>
+  <button class="tg" id="numT" role="switch"><span>Numbers on marbles<br><small>Tell colours apart without relying on hue</small></span><b></b></button>
+  <button class="tg" id="sndT" role="switch"><span>Sound</span><b></b></button>
+  <button class="go plain" id="helpB">How to play</button>
+  <h3 id="sth"></h3><div id="mst"></div>
+</div></dialog>
+
+<dialog id="map" aria-labelledby="jh"><div class="in">
+  <div class="top"><h2 id="jh">Journey</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p id="jp"></p><div id="jm"></div>
+  <button class="wide" id="endlessB"></button>
+</div></dialog>
+
+<dialog id="end" aria-labelledby="eh"><div class="in">
+  <div class="top"><h2 id="eh"></h2><button class="ic" data-x aria-label="Close and view board"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="stars" id="es"></div><p id="ep"></p><div class="code" id="ec"></div><div id="est"></div>
+  <button class="go" id="againB">New game</button>
+  <button class="go plain" id="retryB">Play this level again</button>
+</div></dialog>
+
+<script src="three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), T=window.THREE;
+const COL=[['red','#e3142f'],['yellow','#ffc107'],['green','#0b9b4d'],['blue','#1550f0'],['violet','#7d2ae8'],['sky blue','#35c4f2'],['pink','#ff7fbd'],['silver','#a9b1bd']];
+const LV={easy:{n:'Easy',d:'6 colours, no repeats',k:6},classic:{n:'Classic',d:'6 colours, repeats allowed',k:6,rep:1},expert:{n:'Expert',d:'8 colours, repeats allowed',k:8,rep:1}};
+// Journey levels: n holes, k colours, rep repeats, L guesses, par guesses for 3 stars, t seconds, fog
+const CH=[['First codes',0],['Repeats',8],['Clock and fog',17],['The fifth hole',28]];   // name, stars needed
+const JL=[
+  {n:3,k:4,L:6,par:4},{n:3,k:5,L:7,par:4},{n:3,k:6,rep:1,L:8,par:5},{n:4,k:5,L:8,par:4},{n:4,k:6,L:7,par:5},
+  {n:4,k:6,rep:1,L:10,par:5},{n:4,k:6,rep:1,L:9,par:5},{n:4,k:7,L:8,par:5},{n:4,k:6,rep:1,L:8,par:5},{n:4,k:7,rep:1,L:7,par:5},
+  {n:4,k:6,rep:1,L:8,par:5,t:240},{n:4,k:6,rep:1,L:8,par:5,fog:1},{n:4,k:7,rep:1,L:8,par:6,t:180},{n:4,k:7,rep:1,L:8,par:6,fog:1},{n:4,k:8,rep:1,L:8,par:6,t:180},
+  {n:5,k:6,L:9,par:5},{n:5,k:6,rep:1,L:9,par:6},{n:5,k:7,rep:1,L:9,par:6,fog:1},{n:5,k:8,rep:1,L:8,par:6},{n:5,k:8,rep:1,L:8,par:6,t:480,fog:1}];
+const EN=[[4,6],[4,7],[4,8],[5,7],[5,8]];   // endless: harder every two codes
+let ROWS=10, N=4;                           // set for each game by layout()
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- saved data ---------- */
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const opt={num:false,snd:true,...load('mm.opt',{})}, stats=load('mm.stats',{});
+let G;                                   // {lv,secret,guesses,cur,over}
+const keep=()=>save('mm.game',G);
+
+/* ---------- rules ---------- */
+const free=lv=>({n:4,k:LV[lv].k,rep:LV[lv].rep,L:10});
+function deal(c,extra){                  // extra: {mode:'free',lv} | {mode:'lvl',i} | {mode:'end',won,bank}
+  const bag=[...Array(c.k).keys()],s=[];
+  while(s.length<c.n){const i=Math.floor(Math.random()*bag.length);s.push(bag[i]);if(!c.rep)bag.splice(i,1)}
+  return {lv:'classic',...extra,c,secret:s,guesses:[],cur:Array(c.n).fill(null),over:null,left:c.t||0};
+}
+const level=i=>deal(JL[i],{mode:'lvl',i}), endless=(won,bank)=>{const [n,k]=EN[Math.min(EN.length-1,won>>1)];return deal({n,k,rep:1,L:Math.min(10,bank)},{mode:'end',won,bank:Math.min(10,bank)})};
+const J={s:{},best:0,...load('mm.journey',{})};   // stars by level, best endless run
+const total=()=>Object.values(J.s).reduce((a,b)=>a+b,0);
+const unlocked=i=>i===0||(J.s[i-1]>0&&total()>=CH[i/5|0][1]);
+const starsFor=(c,n)=>n<=c.par?3:n<=c.par+1?2:1;
+const clock=s=>{s=Math.max(0,Math.ceil(s));return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+const traits=c=>[`${c.n} holes`,`${c.k} colours`,c.rep?'repeats':'no repeats',c.t&&clock(c.t)+' clock',c.fog&&'fog'].filter(Boolean).join(', ');
+const name=()=>G.mode==='lvl'?`Level ${G.i+1}`:G.mode==='end'?`Endless ${G.won+1}`:LV[G.lv].n;
+function score(g,s){                     // [right hole, right colour only]
+  let x=0,all=0;
+  for(let i=0;i<s.length;i++)x+=g[i]===s[i];
+  for(let c=0;c<COL.length;c++)all+=Math.min(g.filter(v=>v===c).length,s.filter(v=>v===c).length);
+  return [x,all-x];
+}
+function valid(g){
+  if(!g||!LV[g.lv]||!Array.isArray(g.guesses))return false;
+  if(!g.c){g.c=free(g.lv);g.mode='free'}   // games saved before the journey existed
+  return g.secret?.length===g.c.n&&g.cur?.length===g.c.n;
+}
+
+/* ---------- sound ---------- */
+let ac;
+function unlock(){if(!opt.snd)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}}
+for(const e of ['pointerdown','pointerup','click','keydown'])addEventListener(e,unlock,true);
+function tone(f,d=.09,v=.16,at=0,type='sine',to=f){
+  if(!opt.snd||!ac||ac.state!=='running')return;
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);
+}
+const sfx={
+  pick(){tone(520,.05,.08,0,'sine',700)},
+  drop(){tone(1500,.05,.1,0,'triangle',900);tone(240,.09,.22,0,'sine',130)},
+  back(){tone(420,.08,.1,0,'sine',240)},
+  exact(i){tone(660*1.12**i,.2,.16)},near(i){tone(400*1.06**i,.14,.12,0,'triangle')},none(){tone(170,.25,.18,0,'sine',110)},
+  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,.15,i*.1,'triangle'))},
+  lose(){[392,330,262].forEach((f,i)=>tone(f,.4,.15,i*.18,'triangle'))}
+};
+
+/* ---------- 3D scene ---------- */
+let R;
+const cv=$('cv');
+try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){}
+if(!R){$('sub').textContent='3D is unavailable';$('say').textContent='This game needs WebGL. Try updating iOS or your browser.'}
+else{
+
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),world=new T.Group(),cam=new T.PerspectiveCamera(28,1,1,120);
+scene.add(world);
+{ // studio softboxes, used only for reflections
+  const s=new T.Scene(),box=(w,h,d,x,y,z,c,i)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);s.add(m)};
+  box(40,40,40,0,0,0,'#d8a898',.55);
+  box(8,.1,5,-5,12,-5,'#fff',9);box(3,.1,9,8,11,2,'#fff',5);box(16,3,.1,0,3,17,'#ffe9df',1.6);
+  const p=new T.PMREMGenerator(R);scene.environment=p.fromScene(s,.015).texture;p.dispose();
+}
+scene.add(new T.HemisphereLight('#ffffff','#ffb8a0',.75));
+const sun=new T.DirectionalLight('#fff6ee',1.55);
+sun.position.set(-7,15,-5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:10,bottom:-10,near:1,far:40});
+scene.add(sun);
+
+const TOP=.55,RAD=.43,MY=TOP+.2;
+const XS={3:[-2.3,-.9,.5],4:[-2.55,-1.4,-.25,.9],5:[-2.74,-1.79,-.84,.11,1.06]},FX=2.42,Z=r=>4-.92*r,TZ=5.52;
+let X=XS[4],SZ,HZ;
+const paper=new T.MeshPhysicalMaterial({color:'#efe6e0',roughness:.42,clearcoat:.35,clearcoatRoughness:.3,envMapIntensity:.55});
+const inkM=new T.MeshPhysicalMaterial({color:'#21131a',roughness:.3,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.8});
+const trayM=new T.MeshStandardMaterial({color:'#33212a',roughness:.75,envMapIntensity:.35});
+const wellM=new T.MeshStandardMaterial({color:'#b9a69c',roughness:.9,envMapIntensity:.3});
+
+function rr(S,x0,z0,x1,z1,r){            // rounded rectangle, y of the shape = -z of the board
+  const p=[],n=10;
+  [[x1-r,-z1+r],[x1-r,-z0-r],[x0+r,-z0-r],[x0+r,-z1+r]].forEach(([x,y],q)=>{for(let i=0;i<=n;i++){const a=(q-1+i/n)*Math.PI/2;p.push(new T.Vector2(x+Math.cos(a)*r,y+Math.sin(a)*r))}});
+  return S.setFromPoints(p);
+}
+const hole=(x,z,r,n=40)=>new T.Path().setFromPoints([...Array(n).keys()].map(i=>new T.Vector2(x+Math.cos(-i/n*Math.PI*2)*r,-z+Math.sin(-i/n*Math.PI*2)*r)));
+function slab(x0,z0,x1,z1,r,holes,mat){
+  const S=rr(new T.Shape(),x0,z0,x1,z1,r),b=.06;
+  S.holes=holes.map(([x,z])=>hole(x,z,.38+b));
+  const g=new T.ExtrudeGeometry(S,{depth:TOP-2*b,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:20});
+  g.rotateX(-Math.PI/2);g.translate(0,b,0);
+  const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;
+  const w=new T.Mesh(new T.PlaneGeometry(x1-x0-.3,z1-z0-.3).rotateX(-Math.PI/2),wellM);
+  w.position.set((x0+x1)/2,.1,(z0+z1)/2);w.receiveShadow=true;
+  const G3=new T.Group();G3.add(m,w);return G3;
+}
+const BX=3.32;
+const floor=new T.Mesh(new T.PlaneGeometry(90,90).rotateX(-Math.PI/2),new T.ShadowMaterial({color:'#7a1400',opacity:.42}));
+floor.receiveShadow=true;world.add(floor);
+
+function fb(r,i){const w=N>4?3:2;return [FX+(i%w-(w-1)/2)*(N>4?.36:.4),Z(r)+(i>=w?.2:-.2)]}
+
+const lane=new T.Mesh(new T.BufferGeometry(),
+  new T.MeshStandardMaterial({color:'#ff6a45',roughness:.6,envMapIntensity:.4}));
+lane.receiveShadow=true;lane.position.set(0,TOP+.008,Z(0));world.add(lane);
+const aim=new T.Mesh(new T.RingGeometry(.44,.505,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#21131a'}));
+aim.position.y=TOP+.014;world.add(aim);
+
+// the cover hinges at the far edge
+const lid=new T.Group(),lidQ=document.createElement('canvas'),lidT=new T.CanvasTexture(lidQ);
+lidQ.width=1024;lidQ.height=240;lidT.colorSpace=T.SRGBColorSpace;lidT.anisotropy=4;world.add(lid);
+const goldM=new T.MeshPhysicalMaterial({color:'#e8a820',metalness:.85,roughness:.28,clearcoat:1,envMapIntensity:1.3});
+function paintLid(){
+  const k=lidQ.getContext('2d'),a=X[0]-.6,w=X[N-1]-X[0]+1.2;k.clearRect(0,0,1024,240);k.fillStyle=total()===60?'#21131a':'#ff6a45';
+  k.textAlign='center';k.textBaseline='middle';X.forEach(x=>{k.save();k.translate((x-a)/w*1024,128);k.scale(4.75/w,1);k.font='700 190px Lexend,system-ui,sans-serif';k.fillText('?',0,0);k.restore()});lidT.needsUpdate=true;wake();
+}
+let board,shape='';
+function layout(){                       // cut the board to this game's holes and guesses
+  N=G.c.n;ROWS=G.c.L;X=XS[N];SZ=Z(ROWS-1)-1.22;HZ=SZ-.62;
+  const key=N+'/'+ROWS+'/'+(total()===60);if(key===shape){lid.position.set(0,TOP,HZ);return}shape=key;
+  if(board){world.remove(board);board.traverse(o=>o.geometry?.dispose())}
+  lid.children.slice().forEach(o=>{o.geometry.dispose();lid.remove(o)});
+  board=new T.Group();world.add(board);
+  const hs=[];for(let r=0;r<ROWS;r++)for(const x of X)hs.push([x,Z(r)]);for(const x of X)hs.push([x,SZ]);
+  board.add(slab(-BX,SZ-.8,BX,4.68,.55,hs,paper));
+  // faint marks where feedback pegs will go
+  const im=new T.InstancedMesh(new T.CircleGeometry(.055,16).rotateX(-Math.PI/2),markM,ROWS*N),m=new T.Matrix4();
+  for(let r=0;r<ROWS;r++)for(let i=0;i<N;i++){const [x,z]=fb(r,i);im.setMatrixAt(r*N+i,m.makeTranslation(x,TOP+.006,z))}
+  im.frustumCulled=false;board.add(im);
+  const S=rr(new T.Shape(),-3.22,-.45,3.18,.45,.4);S.holes=X.map(x=>hole(x,0,.445));
+  lane.geometry.dispose();lane.geometry=new T.ShapeGeometry(S).rotateX(-Math.PI/2);
+  const a=X[0]-.6,b=X[N-1]+.6,g=new T.ExtrudeGeometry(rr(new T.Shape(),a,-.56,b,.56,.42),{depth:.62,bevelSize:.1,bevelThickness:.1,bevelSegments:5}).rotateX(-Math.PI/2);
+  const c=new T.Mesh(g,total()===60?goldM:inkM);c.position.set(0,.14,.62);c.castShadow=true;
+  const p=new T.Mesh(new T.PlaneGeometry(b-a,1.113).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:lidT,transparent:true}));
+  p.position.set((a+b)/2,.865,.62);lid.add(c,p);lid.position.set(0,TOP,HZ);paintLid();fit();
+}
+document.fonts?.load('700 190px Lexend').then(()=>G&&paintLid(),()=>{});
+const markM=new T.MeshBasicMaterial({color:'#b5a196'});
+
+/* marbles */
+const ball=new T.SphereGeometry(RAD,40,28);
+const mats=COL.map(([,c],i)=>{
+  const k=document.createElement('canvas');k.width=256;k.height=128;const g=k.getContext('2d');
+  g.fillStyle=c;g.fillRect(0,0,256,128);
+  for(let j=1;j<4;j++){g.strokeStyle=j%2?'#0000001c':'#ffffff38';g.lineWidth=5+j*2;g.beginPath();
+    for(let x=-8;x<=264;x+=8)g.lineTo(x,14+j*25+Math.sin((x/256*2+j*.3+i*.2)*Math.PI*2)*9);g.stroke()}
+  const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;
+  return new T.MeshPhysicalMaterial({map:t,roughness:.22,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:.75});
+});
+const tags=COL.map(([,],i)=>{
+  const k=document.createElement('canvas');k.width=k.height=96;const g=k.getContext('2d');
+  g.fillStyle='#fffaf6';g.beginPath();g.arc(48,48,44,0,7);g.fill();g.fillStyle='#21131a';g.font='700 64px Lexend,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,48,52);
+  const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;return new T.SpriteMaterial({map:t});
+});
+const stoneM=new T.MeshStandardMaterial({color:'#a89a92',roughness:.95,envMapIntensity:.35});
+const hazy=r=>!!G.c.fog&&!G.over&&r<row()-2;
+const fog=()=>rows.forEach((a,r)=>a.forEach(o=>{if(o){const h=hazy(r);o.userData.m.material=h?stoneM:mats[o.userData.c];o.userData.s.visible=!h&&opt.num}}));
+const allTags=new Set();
+function marble(c,x,y,z){
+  const o=new T.Group(),m=new T.Mesh(ball,mats[c]);m.castShadow=m.receiveShadow=true;m.rotation.set(.5+c,.45,Math.PI/2);
+  const s=new T.Sprite(tags[c]);s.scale.setScalar(.44);s.position.copy(view).multiplyScalar(RAD+.03);s.visible=opt.num;allTags.add(s);
+  o.add(m,s);o.position.set(x,y,z);o.userData={c,m,s};world.add(o);return o;
+}
+function kill(o){if(o){world.remove(o);allTags.delete(o.userData.s)}}
+const EL=57*Math.PI/180,view=new T.Vector3(0,Math.sin(EL),Math.cos(EL));
+
+const dot=new T.SphereGeometry(.17,24,16).scale(1,.75,1),ring=new T.TorusGeometry(.125,.043,12,32).rotateX(-Math.PI/2);
+function peg(exact,r,i){const m=new T.Mesh(exact?dot:ring,inkM),[x,z]=fb(r,i);m.position.set(x,TOP+(exact?.08:.04),z);m.castShadow=true;world.add(m);return m}
+
+/* ---------- animation, drawing only when something moves ---------- */
+const tw=new Set();let raf=0,last=0;
+const ease={out:t=>1-(1-t)**3,io:t=>t<.5?4*t**3:1-(2-2*t)**3/2,back:t=>1+2.4*(t-1)**3+1.4*(t-1)**2,
+  bounce:t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375}};
+function anim(ms,fn,e=ease.out,delay=0){return new Promise(ok=>{tw.add({t:-delay,ms:calm?Math.min(ms,1):ms,fn,e,ok});wake()})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const spin={x:0,y:0,on:false};
+function frame(now){
+  raf=0;const dt=Math.min(50,now-last||16);last=now;
+  for(const a of [...tw]){a.t+=dt;if(a.t<0)continue;const k=Math.min(1,a.t/a.ms);a.fn(a.e(k),k);if(k===1){tw.delete(a);a.ok()}}
+  if(!spin.on){spin.x*=.88**(dt/16);spin.y*=.88**(dt/16);if(Math.abs(spin.x)+Math.abs(spin.y)<.0008)spin.x=spin.y=0}
+  world.rotation.set(spin.x,spin.y,0);
+  R.render(scene,cam);
+  if(tw.size||spin.on||spin.x||spin.y)wake(1);
+}
+function wake(go){if(!raf){if(!go)last=performance.now();raf=requestAnimationFrame(frame)}}
+document.addEventListener('visibilitychange',()=>wake());
+cv.addEventListener('webglcontextrestored',()=>wake());
+
+function fit(){
+  if(!G)return;const mid=(SZ+5.4)/2;
+  const W=innerWidth,H=innerHeight,top=document.querySelector('header').getBoundingClientRect().bottom+4,bot=document.querySelector('footer').getBoundingClientRect().top-4;
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);cam.aspect=W/H;cam.clearViewOffset();
+  const P=[];for(const x of [-BX-.08,BX+.08])for(const [y,z] of [[0,SZ-.9],[1.4,SZ-.7],[0,6.3],[.9,6.2]])P.push(new T.Vector3(x,y,z));
+  let lo=8,hi=110,b;
+  for(let i=0;i<24;i++){
+    const d=(lo+hi)/2;cam.position.copy(view).multiplyScalar(d);cam.position.z+=mid;cam.lookAt(0,0,mid);cam.updateMatrixWorld();cam.updateProjectionMatrix();
+    b=[9e9,-9e9,9e9,-9e9];
+    for(const p of P){const q=p.clone().project(cam),x=(q.x+1)/2*W,y=(1-q.y)/2*H;b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],y),Math.max(b[3],y)]}
+    if(b[1]-b[0]>W-14||b[3]-b[2]>bot-top)lo=d;else hi=d;
+  }
+  cam.setViewOffset(W,H,0,(b[2]+b[3])/2-(top+bot)/2,W,H);wake();
+}
+addEventListener('resize',fit);
+
+/* ---------- board state on screen ---------- */
+let tray=[],trayBase,rows=[],pegs=[],sec=[],conf=[],target=null,busy=false,gen=0;
+const LX=k=>[...Array(k).keys()].map(i=>(i-(k-1)/2)*(k>6?.795:1.06));
+const row=()=>G.guesses.length;
+
+function fly(o,x,y,z,ms=330,h=1.3){
+  const p=o.position.clone(),m=o.userData.m,a=m.rotation.x;o.userData.to=(o.userData.to|0)+1;const my=o.userData.to;
+  return anim(ms,(k,t)=>{if(o.userData.to!==my)return;o.position.set(p.x+(x-p.x)*k,p.y+(y-p.y)*k+Math.sin(Math.PI*t)*h,p.z+(z-p.z)*k);m.rotation.x=a-k*5},ease.io);
+}
+const next=()=>target!=null&&G.cur[target]==null?target:G.cur.indexOf(null);
+function ui(msg){
+  const r=row(),n=G.cur.filter(v=>v!=null).length;
+  $('sub').textContent=name()+(G.over?(G.over==='win'?', solved':', not solved'):`, guess ${r+1} of ${ROWS}`);
+  $('goB').textContent=G.over?nextLabel():'Check';tock();
+  $('goB').disabled=!G.over&&(n<N||busy);$('undoB').disabled=!!G.over||!n||busy;
+  const a=next();aim.visible=!G.over&&!busy&&a>=0;if(a>=0)aim.position.set(X[a],TOP+.014,Z(r));
+  if(msg!=null)$('say').textContent=msg;wake();
+}
+function told([x,y]){
+  const s=$('say');s.replaceChildren();
+  const add=(c,t)=>{const i=document.createElement('i'),p=document.createElement('span');if(c)i.className=c;p.textContent=t;s.append(i,p)};
+  if(!x&&!y)s.textContent='None of those colours are in the code';
+  else{if(x)add('x',`${x} in the right hole`);if(y)add('',`${y} in the wrong hole`)}
+}
+function build(){                        // draw G from scratch
+  layout();
+  gen++;tw.clear();busy=false;target=null;drag=null;
+  [...tray,...rows.flat(),...sec].forEach(kill);[...pegs,...conf].forEach(o=>world.remove(o));if(trayBase)world.remove(trayBase);
+  rows=[];pegs=[];sec=[];conf=[];
+  const xs=LX(G.c.k);
+  trayBase=new T.Group();
+  const S=rr(new T.Shape(),-BX,TZ-.62,BX,TZ+.62,.55),tg=new T.ExtrudeGeometry(S,{depth:.22,bevelSize:.06,bevelThickness:.06,bevelSegments:3,curveSegments:12}).rotateX(-Math.PI/2);
+  const tm=new T.Mesh(tg,trayM);tm.position.y=.06;tm.castShadow=tm.receiveShadow=true;trayBase.add(tm);world.add(trayBase);
+  tray=xs.map((x,i)=>{const o=marble(i,x,.34+(xs.length>6?.38:RAD),TZ+.16);if(xs.length>6)o.scale.setScalar(.9);return o});
+  G.guesses.forEach((g,r)=>{rows[r]=g.map((c,i)=>marble(c,X[i],MY,Z(r)));const [x,y]=score(g,G.secret);for(let i=0;i<x+y;i++)pegs.push(peg(i<x,r,i))});
+  rows[row()]=G.over?[]:G.cur.map((c,i)=>c==null?null:marble(c,X[i],MY,Z(row())));
+  lane.visible=!G.over;lane.position.z=Z(Math.min(row(),ROWS-1));
+  fog();lid.rotation.x=0;lid.visible=true;
+  if(G.over){sec=G.secret.map((c,i)=>marble(c,X[i],MY,SZ));lid.visible=false}
+}
+function intro(){
+  tray.forEach((o,i)=>{const y=o.position.y;o.position.y=y+7;anim(620,k=>{o.position.y=y+7*(1-k)},ease.bounce,120+i*60)});
+}
+function play(g){G=g;build();keep();intro();ui(G.mode==='free'?'Tap a marble to place it':traits(G.c));sfx.pick()}
+const newGame=lv=>play(deal(free(lv),{mode:'free',lv}));
+// what the main button does once a game is over
+function nextLabel(){
+  if(G.mode==='free')return 'New game';
+  if(G.mode==='end')return G.over==='win'?'Next code':'New endless run';
+  if(G.over!=='win')return 'Try again';
+  return G.i===19?'Start the endless run':unlocked(G.i+1)?'Next level':'See levels';
+}
+function advance(){
+  if(G.mode==='free')return newGame(G.lv);
+  if(G.mode==='end')return play(G.over==='win'?endless(G.won+1,G.bank-row()+5):endless(0,10));
+  if(G.over!=='win')return play(level(G.i));
+  if(G.i===19)return play(endless(0,10));
+  unlocked(G.i+1)?play(level(G.i+1)):showMap();
+}
+
+/* ---------- clock: runs from the first marble, stops while a sheet is open ---------- */
+let tick0=performance.now(),saved=0;
+function tock(){const c=$('clock');c.hidden=!G.c.t;if(G.c.t){c.textContent=clock(G.left);c.classList.toggle('low',G.left<=30)}}
+setInterval(()=>{
+  const n=performance.now(),dt=Math.min(1,(n-tick0)/1000);tick0=n;
+  if(!G?.c.t||G.over||busy||!G.go||document.hidden||document.querySelector('dialog[open]'))return;
+  const b=Math.ceil(G.left);G.left-=dt;tock();
+  if(Math.ceil(G.left)<b&&G.left<=10&&G.left>0)tone(880,.05,.1);
+  if(n-saved>3000){saved=n;keep()}
+  if(G.left<=0){
+    if(drag){if(drag.on&&drag.o)kill(drag.o);drag=null;spin.on=false}
+    G.left=0;G.over='lose';G.why='time';busy=true;record(false,row());keep();lane.visible=false;ui();$('goB').disabled=true;finish(gen);
+  }
+},200);
+
+/* ---------- moves ---------- */
+function place(c,i,from){               // from: a marble already in hand, or null for one out of the tray
+  if(G.over||busy||i<0)return;
+  const r=row(),old=rows[r][i],s=tray[c].position;
+  if(old)discard(old);
+  const o=from||marble(c,s.x,s.y,s.z);
+  G.go=1;G.cur[i]=c;rows[r][i]=o;target=null;keep();
+  fly(o,X[i],MY,Z(r),from?170:330,from?.1:1.4).then(sfx.drop);
+  ui(G.cur.includes(null)?'':'Ready to check');
+}
+function discard(o){sfx.back();const t=tray[o.userData.c].position;fly(o,t.x,t.y,t.z,300).then(()=>kill(o))}
+function remove(i){if(G.over||busy||G.cur[i]==null)return;const r=row();discard(rows[r][i]);rows[r][i]=null;G.cur[i]=null;target=i;keep();ui('')}
+function undo(){const i=G.cur.findLastIndex?G.cur.findLastIndex(v=>v!=null):[3,2,1,0].find(j=>G.cur[j]!=null)??-1;if(i>=0)remove(i),target=null,ui()}
+
+async function check(){
+  if(G.over)return advance();
+  if(busy||G.cur.includes(null))return;
+  busy=true;const me=gen,r=row(),g=G.cur.slice(),sc=score(g,G.secret),[x,y]=sc;
+  G.guesses.push(g);G.cur=Array(N).fill(null);rows[r+1]=Array(N).fill(null);
+  G.over=x===N?'win':r+1===ROWS?'lose':null;
+  if(G.over)record(G.over==='win',r+1);
+  keep();$('goB').disabled=$('undoB').disabled=true;aim.visible=false;
+  rows[r].forEach((o,i)=>o&&anim(260,(k,t)=>{o.position.set(X[i],MY+Math.sin(Math.PI*t)*.35,Z(r))},ease.out,i*55));
+  await wait(calm?0:300);
+  for(let i=0;i<x+y;i++){
+    if(me!==gen)return;
+    const p=peg(i<x,r,i);pegs.push(p);p.scale.setScalar(.01);anim(260,k=>p.scale.setScalar(Math.max(.01,k)),ease.back);
+    i<x?sfx.exact(i):sfx.near(i);await wait(calm?0:130);
+  }
+  if(me!==gen)return;
+  if(!x&&!y)sfx.none();
+  told(sc);
+  if(G.over){lane.visible=false;return finish(me)}
+  const z0=lane.position.z;anim(300,k=>{lane.position.z=z0+(Z(r+1)-z0)*k},ease.io);fog();
+  await wait(calm?0:220);if(me!==gen)return;
+  busy=false;ui();
+}
+async function finish(me){
+  const win=G.over==='win';fog();
+  sec=G.secret.map((c,i)=>marble(c,X[i],MY,SZ));
+  await wait(350);if(me!==gen)return;
+  anim(750,k=>{lid.rotation.x=-k*2.1;lid.position.y=TOP+k*.2},ease.io).then(()=>{if(me===gen)anim(350,k=>{lid.position.z=HZ-k*9;lid.position.y=TOP+.2-k*3},t=>t*t).then(()=>{if(me===gen)lid.visible=false;lid.position.set(0,TOP,HZ)})});
+  await wait(calm?0:450);if(me!==gen)return;
+  sfx[win?'win':'lose']();
+  sec.forEach((o,i)=>anim(520,(k,t)=>{o.position.y=MY+Math.abs(Math.sin(t*Math.PI*2))*(1-t)*1.3},t=>t,i*90));
+  if(win&&!calm)party();
+  busy=false;ui(win?'You cracked it':G.why==='time'?'Out of time':'Out of guesses');$('goB').disabled=true;
+  await wait(win&&!calm?1700:1100);if(me!==gen)return;
+  $('goB').disabled=false;ending();
+}
+function party(){
+  const k=G.c.k;
+  for(let i=0;i<46;i++){
+    const m=new T.Mesh(ball,mats[i%k]),s=.25+Math.random()*.35,a=Math.random()*6.28,v=1.5+Math.random()*3.4,u=9+Math.random()*7;
+    m.scale.setScalar(s);m.castShadow=true;m.visible=false;world.add(m);conf.push(m);
+    const x0=X[i%N];
+    anim(2100,(_,t)=>{const q=t*2.1;m.visible=t<1;m.position.set(x0+Math.cos(a)*v*q,TOP+.4+u*q-8.5*q*q,SZ+Math.sin(a)*v*q+3.2*q);if(m.position.y<-1)m.visible=false},t=>t,i*14);
+  }
+}
+
+/* ---------- statistics and sheets ---------- */
+function st(lv){return stats[lv]??={p:0,w:0,s:0,b:0,d:Array(10).fill(0)}}
+function record(win,n){
+  if(G.mode==='lvl'){if(win){G.st=starsFor(G.c,n);G.up=G.st>(J.s[G.i]||0);if(G.up)J.s[G.i]=G.st;save('mm.journey',J)}return}
+  if(G.mode==='end'){const w=G.won+(win?1:0);G.up=w>J.best;if(G.up){J.best=w;save('mm.journey',J)}return}
+  const s=st(G.lv);s.p++;if(win){s.w++;s.s++;s.b=Math.max(s.b,s.s);s.d[n-1]++}else s.s=0;save('mm.stats',stats)}
+function statHTML(me){
+  const s=st(G.lv);if(!s.p)return '<p>Finish a game to see your results here.</p>';
+  const mx=Math.max(1,...s.d),hi=s.d.findLastIndex?s.d.findLastIndex(v=>v):9,lo=s.d.findIndex(v=>v);
+  return `<div class="st">${[[s.p,'Played'],[Math.round(s.w/s.p*100)+'%','Solved'],[s.s,'Streak'],[s.b,'Best streak']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`+
+   (s.w?`<h3>Guesses needed</h3><div class="bars">${s.d.map((v,i)=>i<lo||i>hi?'':`<div class="${i+1===me?'me':''}"><span>${i+1}</span><em style="width:${v/mx*100}%">${v}</em></div>`).join('')}</div>`:'');
+}
+const starSVG=(n,of=3)=>[...Array(of).keys()].map(i=>`<svg class="${i<n?'s1':'s0'}" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.500l6.400-.8z"/></svg>`).join('');
+const pl=(n,w)=>`${n} ${w}${n===1?'':w.endsWith('s')?'es':'s'}`;
+function ending(){
+  const win=G.over==='win',n=row(),m=G.mode;let h,p='The hidden code was:';
+  if(m==='lvl'){
+    h=win?(G.i===19?'Journey complete':`Level ${G.i+1} solved`):G.why==='time'?'Out of time':'Not this time';
+    if(win){
+      const tip=G.st<3?` Solve it in ${G.c.par} for three stars.`:'';
+      p=`Cracked in ${pl(n,'guess')}.${tip}`;
+      if(G.i===19)p+=` You have ${total()} of 60 stars.${total()===60?' The cover is gold from now on.':' Collect them all to turn the cover gold.'}`;
+      else if(!unlocked(G.i+1)){const c=CH[(G.i+1)/5|0];p+=` “${c[0]}” opens at ${c[1]} stars and you have ${total()}. Replay earlier levels to earn more.`}
+    }
+  }else if(m==='end'){
+    const w=G.won+(win?1:0);h=win?pl(w,'code')+' cracked':'Run over';
+    p=win?`You keep ${pl(G.bank-n,'spare guess')} and gain 5, so the next code gets ${Math.min(10,G.bank-n+5)}.`:`You cracked ${pl(w,'code')}. ${G.up?'That is a new best.':`Your best is ${J.best}.`}`;
+  }else{h=win?`Cracked in ${n}`:'Code not cracked';if(win&&n<=4)p='Excellent. The hidden code was:'}
+  $('eh').textContent=h;$('ep').textContent=p;
+  $('es').hidden=m!=='lvl'||!win;$('es').style.display=$('es').hidden?'none':'';$('es').innerHTML=starSVG(G.st||0);$('es').setAttribute('role','img');$('es').setAttribute('aria-label',`${G.st||0} of 3 stars`);
+  $('ec').innerHTML=G.secret.map(c=>`<i role="img" aria-label="${COL[c][0]}" style="background:${COL[c][1]}"></i>`).join('');
+  $('est').innerHTML=m==='free'?statHTML(win?n:0):'';
+  $('againB').textContent=nextLabel();$('retryB').hidden=!(m==='lvl'&&win);$('retryB').style.display=$('retryB').hidden?'none':'';
+  open($('end'));
+}
+function showMap(){
+  const t=total(),end=J.s[19]>0;
+  $('jp').textContent=`${t} of 60 stars.${end?'':' Beat level 20 to finish the journey.'}`;
+  $('jm').innerHTML=CH.map(([n,need],c)=>`<div class="ch"><h3>${n}</h3><span>${t>=need?'':`Opens at ${need} stars`}</span></div><div class="map">${[0,1,2,3,4].map(j=>{const i=c*5+j,u=unlocked(i)||J.s[i]>0,s=J.s[i]||0;
+    return `<button data-i="${i}" ${u?'':'disabled'} class="${G.mode==='lvl'&&G.i===i?'now':''}" aria-label="Level ${i+1}, ${traits(JL[i])}, ${u?s+' of 3 stars':'locked'}">${i+1}<small>${starSVG(s)}</small></button>`}).join('')}</div>`).join('');
+  $('endlessB').disabled=!end;
+  $('endlessB').innerHTML=`<span>Endless run<br><small>${end?'Spare guesses carry over to the next code':'Opens when you beat level 20'}</small></span><small>${end?'Best '+J.best:''}</small>`;
+  open($('map'));
+}
+function open(d){if(!document.querySelector('dialog[open]'))d.showModal()}
+function menu(){
+  $('lv').innerHTML=Object.entries(LV).map(([k,l])=>`<button data-l="${k}" aria-pressed="${G.mode==='free'&&k===G.lv}"><span>${l.n}<br><small>${l.d}</small></span><small>${G.mode==='free'&&k===G.lv?'Restart':'Start'}</small></button>`).join('');
+  $('numT').setAttribute('aria-checked',opt.num);$('sndT').setAttribute('aria-checked',opt.snd);
+  $('sth').textContent=`Your ${LV[G.lv].n.toLowerCase()} results`;$('mst').innerHTML=statHTML();open($('menu'));
+}
+$('menuB').onclick=menu;$('helpB').onclick=()=>{$('menu').close();open($('help'))};$('mapB').onclick=showMap;$('goB').onclick=check;$('undoB').onclick=undo;
+$('againB').onclick=()=>{$('end').close();advance()};
+$('retryB').onclick=()=>{$('end').close();play(level(G.i))};
+$('jm').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled){$('map').close();play(level(+b.dataset.i))}};
+$('endlessB').onclick=()=>{$('map').close();play(endless(0,10))};
+$('lv').onclick=e=>{const b=e.target.closest('[data-l]');if(b){$('menu').close();newGame(b.dataset.l)}};
+$('numT').onclick=()=>{opt.num=!opt.num;save('mm.opt',opt);for(const s of allTags)s.visible=opt.num;fog();$('numT').setAttribute('aria-checked',opt.num);wake()};
+$('sndT').onclick=()=>{opt.snd=!opt.snd;save('mm.opt',opt);$('sndT').setAttribute('aria-checked',opt.snd);unlock()};
+for(const d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()};
+
+/* ---------- touch ---------- */
+let drag=null;
+const rc=new T.Raycaster(),v2=new T.Vector2(),inv=new T.Matrix4();
+function at(e,y){                        // point on the board under the finger, at height y
+  v2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);cam.updateMatrixWorld();rc.setFromCamera(v2,cam);
+  world.updateMatrixWorld();const q=rc.ray.clone().applyMatrix4(inv.copy(world.matrixWorld).invert());
+  return q.at((y-q.origin.y)/q.direction.y,new T.Vector3());
+}
+const col=x=>{let b=0;X.forEach((v,i)=>{if(Math.abs(v-x)<Math.abs(X[b]-x))b=i});return b};
+cv.addEventListener('pointerdown',e=>{
+  if(drag||!e.isPrimary)return;
+  const p=at(e,MY);drag={id:e.pointerId,x:e.clientX,y:e.clientY,kind:'look'};cv.setPointerCapture(e.pointerId);
+  if(Math.abs(p.x)<BX+.3&&!G.over&&!busy){
+    const xs=tray.map(o=>o.position.x),r=Math.round((4-p.z)/.92);
+    if(p.z>4.75&&p.z<6.7){let b=0;xs.forEach((v,i)=>{if(Math.abs(v-p.x)<Math.abs(xs[b]-p.x))b=i});Object.assign(drag,{kind:'tray',c:b});const o=tray[b];sfx.pick();anim(140,(_,t)=>{o.userData.m.position.y=Math.sin(Math.PI*t)*.25})}
+    else if(r>=0&&r<=row()&&!hazy(r)&&p.x<X[N-1]+.65){const i=col(p.x);Object.assign(drag,r===row()?{kind:'slot',i}:{kind:'old',i,c:G.guesses[r][i]})}
+  }
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on&&Math.hypot(dx,dy)<9)return;
+  if(drag.kind==='look'){drag.on=spin.on=true;spin.y=Math.max(-.6,Math.min(.6,dx*.004));spin.x=Math.max(-.35,Math.min(.35,dy*.003));return wake()}
+  if(drag.kind==='old')return;
+  if(!drag.on){
+    if(drag.kind==='slot'){const o=rows[row()][drag.i];if(!o)return;drag.o=o;drag.c=o.userData.c;rows[row()][drag.i]=null;G.cur[drag.i]=null}
+    else{const s=tray[drag.c].position;drag.o=marble(drag.c,s.x,s.y,s.z)}
+    drag.on=true;drag.o.userData.to=(drag.o.userData.to|0)+1;
+  }
+  const p=at(e,1.5);drag.o.position.set(p.x,1.5,p.z-.55);drag.o.userData.m.rotation.x=(p.z+p.x)*2;
+  const q=at(e,MY);                      // judge the drop by where the marble appears, and be generous
+  drag.hit=Math.abs(q.z-.55-Z(row()))<1.5&&Math.abs(q.x)<BX?col(q.x):-1;
+  aim.visible=drag.hit>=0;if(aim.visible)aim.position.set(X[drag.hit],TOP+.014,Z(row()));wake();
+});
+function up(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;spin.on=false;wake();
+  if(d.kind==='look')return;
+  if(d.on&&d.o){
+    if(G.over||busy)return;
+    const hit=e.type==='pointercancel'?(d.kind==='slot'?d.i:-1):d.hit;
+    if(hit>=0){
+      const r=row(),o=rows[r][hit];
+      if(d.kind==='slot'&&o&&hit!==d.i){rows[r][hit]=null;rows[r][d.i]=o;G.cur[d.i]=o.userData.c;G.cur[hit]=null;fly(o,X[d.i],MY,Z(r),240,.7)}
+      place(d.c,hit,d.o);
+    }else{discard(d.o);keep();ui('')}
+    return;
+  }
+  if(e.type==='pointercancel'||G.over||busy)return;
+  if(d.kind==='tray')place(d.c,next());
+  else if(d.kind==='old')place(d.c,d.i);
+  else if(d.kind==='slot'){if(G.cur[d.i]!=null)remove(d.i);else{target=d.i;sfx.pick();ui('')}}
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+for(const t of ['touchmove','gesturestart'])document.addEventListener(t,e=>{if(!e.target.closest?.('dialog'))e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{
+  if(drag||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const n=+e.key;
+  if(n>=1&&n<=G.c.k)place(n-1,next());
+  else if(e.key==='Backspace'){e.preventDefault();undo()}
+  else if(e.key==='Enter'&&!e.target.closest('button'))check();
+});
+
+/* ---------- start ---------- */
+function start(d){
+  const s=valid(d?.G)?d.G:load('mm.game',null);G=valid(s)?s:level([...JL.keys()].find(i=>unlocked(i)&&!J.s[i])??0);
+  build();keep();fit();
+  if(!row()&&G.cur.every(v=>v==null)){intro();ui(G.mode==='lvl'&&!G.i?'Tap a marble to place it':traits(G.c))}
+  else{ui('');if(row())told(score(G.guesses.at(-1),G.secret))}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({G}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+document.fonts?.ready.then(fit);
+}
+}
+</script>
+<script>
+navigator.serviceWorker?.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+  navigator.storage?.persist?.().catch(()=>{});
+  try{if(!localStorage.getItem('mm.offline')){localStorage.setItem('mm.offline','1');document.getElementById('say').textContent='Saved. You can now play offline'}}catch{}
+}).catch(()=>{});
+</script>
+</body>
+</html>
